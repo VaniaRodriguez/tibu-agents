@@ -1,0 +1,34 @@
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    depends_on:
+      - ollama
+    ports:
+      - "3000:8080"
+    environment:
+      # Clave persistente para cifrar credenciales (cámbiala si quieres).
+      - WEBUI_SECRET_KEY=change-me-local
+      # Open WebUI alcanza a Ollama por el nombre de servicio de la red de compose.
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - open-webui:/app/backend/data
+    restart: unless-stopped
+
+  playground:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      # Sirve el playground como index en http://localhost:8000
+      - ./playground.html:/usr/share/nginx/html/index.html:ro
+    restart: unless-stopped
+
+volumes:
+  ollama:
+  open-webui:
